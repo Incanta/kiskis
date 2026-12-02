@@ -1,7 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
+# ---- base -------------------------------------------------------------
+# Both stages start from this one pin, so the Node version is set in one place
+# (and the weekly runtime check finds exactly one FROM node: line).
+FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS base
+
 # ---- builder ----------------------------------------------------------
-FROM node:24-alpine AS builder
+FROM base AS builder
 WORKDIR /app
 
 RUN corepack enable
@@ -20,7 +25,7 @@ RUN yarn build
 # ---- runtime ----------------------------------------------------------
 # kiskis has zero runtime dependencies, so the final image carries only
 # the compiled JS, the static assets, and Node itself.
-FROM node:24-alpine AS runtime
+FROM base AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production \
